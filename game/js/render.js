@@ -6,10 +6,10 @@
 const RENDER = (() => {
   const VW = 960, VH = 640;
   const FX = (typeof window !== 'undefined' ? window.FX : require('./fx.js'));
-  let T = 0;
+  let CLOCK = 0; // seconds of animation; T inside draw() is the tile size
 
   function draw(ctx, s) {
-    T += 1 / 60;
+    CLOCK += 1 / 60;
     ctx.fillStyle = '#0a0a0f'; ctx.fillRect(0, 0, VW, VH);
     if (s.phase === 'title') return drawTitle(ctx, s);
     if (['dead', 'win'].includes(s.phase)) return drawEnd(ctx, s);
@@ -49,7 +49,7 @@ const RENDER = (() => {
       }
       if (c === 'X') {
         // lift shaft marker
-        const pulse = 0.6 + 0.4 * Math.sin(T * 4);
+        const pulse = 0.6 + 0.4 * Math.sin(CLOCK * 4);
         FX.glow(ctx, X + T / 2, Y + T / 2, T * 0.9, '#69f0ae', 0.4 * pulse);
         ctx.fillStyle = '#69f0ae';
         ctx.font = 'bold 18px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -61,7 +61,7 @@ const RENDER = (() => {
     for (const o of g.ores) {
       if (o.got) continue;
       const X = ox + o.x, Y = oy + o.y;
-      const tw = 0.6 + 0.4 * Math.sin(T * 6 + o.x * 0.1);
+      const tw = 0.6 + 0.4 * Math.sin(CLOCK * 6 + o.x * 0.1);
       // crystal cluster
       FX.glow(ctx, X, Y, 16, '#4fc3f7', 0.5 * tw);
       ctx.fillStyle = '#0288d1';
@@ -79,7 +79,7 @@ const RENDER = (() => {
     for (const f of g.foes) {
       const X = ox + f.x, Y = oy + f.y;
       const flash = f.hitT > 0;
-      const wob = Math.sin(T * 5 + f.x) * 1.5;
+      const wob = Math.sin(CLOCK * 5 + f.x) * 1.5;
       // shadow
       ctx.fillStyle = 'rgba(0,0,0,0.4)';
       ctx.beginPath(); ctx.ellipse(X, Y + f.r * 0.8, f.r * 1.1, f.r * 0.4, 0, 0, 7); ctx.fill();
@@ -88,7 +88,7 @@ const RENDER = (() => {
       const a = Math.atan2(g.p.y - f.y, g.p.x - f.x);
       if (f.boss || f.type === 'maw') {
         // THE MAW: giant furnace maw creature
-        const pulse = 1 + Math.sin(T * 3) * 0.06;
+        const pulse = 1 + Math.sin(CLOCK * 3) * 0.06;
         ctx.scale(pulse, pulse);
         // body
         const bg = ctx.createRadialGradient(-f.r * 0.3, -f.r * 0.3, f.r * 0.3, 0, 0, f.r * 1.2);
@@ -106,7 +106,7 @@ const RENDER = (() => {
           ctx.beginPath(); ctx.moveTo(f.r * 0.2, i * f.r * 0.16 - 3); ctx.lineTo(f.r * 0.35, i * f.r * 0.16); ctx.lineTo(f.r * 0.2, i * f.r * 0.16 + 3); ctx.fill();
         }
         // glowing throat
-        const tg = 0.5 + 0.5 * Math.sin(T * 8);
+        const tg = 0.5 + 0.5 * Math.sin(CLOCK * 8);
         FX.glow(ctx, f.r * 0.6, 0, f.r * 0.4, '#ff7043', 0.6 * tg);
         ctx.fillStyle = '#ff7043';
         ctx.beginPath(); ctx.arc(f.r * 0.7, 0, f.r * 0.18 + tg * 3, 0, 7); ctx.fill();
@@ -120,7 +120,7 @@ const RENDER = (() => {
         ctx.beginPath(); ctx.arc(-f.r * 0.5 + Math.cos(a) * 1.5, -f.r * 0.4 + Math.sin(a) * 1.5, 2, 0, 7); ctx.fill();
       } else if (f.type === 'bat' || f.erratic) {
         // bat: flapping wings
-        const flap = Math.abs(Math.sin(T * 14 + f.x)) * 0.7 + 0.3;
+        const flap = Math.abs(Math.sin(CLOCK * 14 + f.x)) * 0.7 + 0.3;
         ctx.save(); ctx.rotate(a + Math.PI / 2);
         ctx.fillStyle = col;
         for (const s of [-1, 1]) {
@@ -154,7 +154,7 @@ const RENDER = (() => {
         // head
         ctx.beginPath(); ctx.arc(0, -f.r * 0.65, f.r * 0.4, 0, 7); ctx.fill();
         // crystal core in chest
-        const cg = 0.5 + 0.5 * Math.sin(T * 4);
+        const cg = 0.5 + 0.5 * Math.sin(CLOCK * 4);
         FX.glow(ctx, 0, -f.r * 0.1, f.r * 0.5, '#4fc3f7', 0.5 * cg);
         ctx.fillStyle = '#4fc3f7';
         ctx.save(); ctx.translate(0, -f.r * 0.1); ctx.rotate(Math.PI / 4);
@@ -167,7 +167,7 @@ const RENDER = (() => {
       } else {
         // crawler: segmented worm-ish
         for (let i = 2; i >= 0; i--) {
-          const sx = -i * f.r * 0.55, sy = Math.sin(T * 10 - i * 0.9) * f.r * 0.15;
+          const sx = -i * f.r * 0.55, sy = Math.sin(CLOCK * 10 - i * 0.9) * f.r * 0.15;
           ctx.fillStyle = flash ? '#fff' : col;
           ctx.beginPath(); ctx.arc(sx, sy, f.r * (0.55 - i * 0.08), 0, 7); ctx.fill();
         }
@@ -297,7 +297,7 @@ const RENDER = (() => {
     g.addColorStop(0, '#0d1526'); g.addColorStop(0.5, '#080a14'); g.addColorStop(1, '#03040a');
     ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH);
     for (let i = 0; i < 90; i++) {
-      const tw = 0.3 + 0.7 * Math.abs(Math.sin(T * 1.5 + i));
+      const tw = 0.3 + 0.7 * Math.abs(Math.sin(CLOCK * 1.5 + i));
       ctx.globalAlpha = tw * 0.8;
       ctx.fillStyle = i % 6 === 0 ? '#4fc3f7' : '#c8d4e8';
       ctx.fillRect((i * 137) % VW, (i * 89) % VH, i % 5 === 0 ? 2 : 1, i % 5 === 0 ? 2 : 1);
