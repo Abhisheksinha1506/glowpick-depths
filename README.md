@@ -8,6 +8,9 @@ Descend three mine floors with a pickaxe, gather glowing ore and fight what live
 
 **Play it:** https://glowpick-depths.vercel.app
 
+
+![glowpick-depths Architecture](docs/architecture.svg)
+
 ## Features
 - **3 descending floors** — UPPER SHAFT (−40m), IRON VEINS (−120m), and
   THE MAW (−300m), each denser and meaner than the last.
