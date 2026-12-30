@@ -8,29 +8,7 @@ Descend three mine floors with a pickaxe, gather glowing ore and fight what live
 
 **Play it:** https://glowpick-depths.vercel.app
 
-![glowpick-depths Architecture](docs/architecture.svg)
-
-<details>
-<summary>Technical Architecture &amp; Audit Flowchart (Mermaid)</summary>
-
-```mermaid
-flowchart TB
-    subgraph Entry["1. Entry & Interface (JavaScript/HTML)"]
-        UI["render.js, fx.js"]
-    end
-    subgraph Core["2. Audited Code Modules"]
-        Logic["stageOf, wall, paintMine, mine"]
-    end
-    subgraph Data["3. State, Assets & Integrations"]
-        Store["Local Runtime"]
-        Audit["[AUDIT] No CI/CD workflow (.github/workflows)"]
-    end
-    UI -->|"Invokes / Events"| Logic
-    Logic -->|"Reads / Writes"| Store
-    Logic -.->|"Audit Finding"| Audit
-```
-
-</details>
+![Screenshot of Glowpick Depths](docs/screenshot.jpg)
 
 ## Features
 - **3 descending floors** — UPPER SHAFT (−40m), IRON VEINS (−120m), and
